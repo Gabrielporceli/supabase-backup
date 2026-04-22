@@ -1,0 +1,23 @@
+name: Backup Supabase
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Gerar backup
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
+        run: |
+          pg_dump "$DATABASE_URL" | gzip > backup_$(date +%Y-%m-%d).sql.gz
+
+      - name: Salvar backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-${{ github.run_number }}
+          path: backup_*.sql.gz
+          retention-days: 7
